@@ -30,6 +30,7 @@ public final class CoreServerService extends Service {
     private WakeLockHolder wakeLock;
     private OpenUrlWatcher openUrlWatcher;
     private CoreProcessSupervisor supervisor;
+    private ModelProxySupervisor modelProxySupervisor;
     private com.agy.log.LogRingBuffer logBuffer;
     private com.agy.gateway.SystemGatewayServer gatewayServer;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -61,6 +62,9 @@ public final class CoreServerService extends Service {
         openUrlWatcher.start();
 
         pruneStaleHubFilesAsync();
+
+        modelProxySupervisor = new ModelProxySupervisor(this, logBuffer);
+        modelProxySupervisor.startAndWaitReady(4000L);
 
         supervisor = new CoreProcessSupervisor(this, runtime, openUrlWatcher, logBuffer,
                 this::onSupervisorTerminated);
@@ -240,6 +244,9 @@ public final class CoreServerService extends Service {
         // Intentional stop: the watchdog must not treat the exit as a crash.
         if (supervisor != null) {
             supervisor.stop();
+        }
+        if (modelProxySupervisor != null) {
+            modelProxySupervisor.stop();
         }
         if (openUrlWatcher != null) {
             openUrlWatcher.stop();

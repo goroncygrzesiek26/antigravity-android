@@ -74,3 +74,6 @@ src/patches/account_switcher/install.js
 
 bundle iife patches/project_delete_folder.js
 src/patches/project_delete_folder/install.js
+
+bundle iife patches/custom_models.js
+src/patches/custom_models/install.js

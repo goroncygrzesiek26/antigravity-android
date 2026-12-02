@@ -19,11 +19,24 @@ fi
 RES_ARGS+=(-S "$RES_DIR" --auto-add-overlay)
 
 echo "[*] [06_package] Packaging base resources into unaligned APK..."
-aapt package -f \
-    -M "$MANIFEST" \
-    "${RES_ARGS[@]}" \
-    -I "$ANDROID_JAR" \
-    -F "$UNALIGNED_APK"
+if ! aapt package -f -M "$MANIFEST" "${RES_ARGS[@]}" -I "$ANDROID_JAR" -F "$UNALIGNED_APK" 2>/dev/null; then
+    if command -v aapt2 >/dev/null 2>&1; then
+        echo "[*] [06_package] aapt failed, falling back to aapt2..."
+        FLAT_DIR="$(dirname "$UNALIGNED_APK")/.aapt2_pkg_flat"
+        rm -rf "$FLAT_DIR" && mkdir -p "$FLAT_DIR"
+        ZIP_ARGS=()
+        aapt2 compile --dir "$RES_DIR" -o "$FLAT_DIR/app_res.zip"
+        ZIP_ARGS+=(-R "$FLAT_DIR/app_res.zip")
+        if [ -n "${BUILD_RES_DIR:-}" ] && [ -d "$BUILD_RES_DIR" ]; then
+            aapt2 compile --dir "$BUILD_RES_DIR" -o "$FLAT_DIR/build_res.zip"
+            ZIP_ARGS+=(-R "$FLAT_DIR/build_res.zip")
+        fi
+        aapt2 link -I "$ANDROID_JAR" --manifest "$MANIFEST" "${ZIP_ARGS[@]}" --auto-add-overlay -o "$UNALIGNED_APK"
+        rm -rf "$FLAT_DIR"
+    else
+        exit 1
+    fi
+fi
 
 echo "[*] [06_package] Injecting classes.dex and assets into APK..."
 python3 - "$UNALIGNED_APK" "$DEX_FILE" "$STAGE_ASSETS" <<'PY'

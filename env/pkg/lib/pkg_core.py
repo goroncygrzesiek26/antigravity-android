@@ -1230,7 +1230,7 @@ def main() -> int:
         return 0
     if args.cmd == "verify-sha256":
         for pair in args.pairs:
-            path, want = pair.split(":", 1)
+            path, want = pair.rsplit(":", 1)
             if not os.path.isfile(path) or os.path.getsize(path) == 0:
                 print(f"FAIL\t{path}")
                 continue

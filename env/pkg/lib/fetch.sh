@@ -145,7 +145,7 @@ fetch_batch() {
             verify_map="$(python3 -B "$PKG_LIB/pkg_core.py" verify-sha256 "${sha_pairs[@]}")"
         else
             for pair in "${sha_pairs[@]}"; do
-                local p="${pair%%:*}" w="${pair#*:}" h
+                local p="${pair%:*}" w="${pair##*:}" h
                 if [ ! -s "$p" ]; then
                     verify_map="${verify_map}FAIL	$p"$'\n'
                 elif [ -n "$w" ]; then

@@ -71,6 +71,15 @@ def stage_assets(staging_dir, no_bypass=False):
         shutil.copytree(plugins_src, plugins_dst)
         print(f"[OK] Staged plugins assets.")
 
+    proxy_src = os.path.join(PROJECT_ROOT, "modules", "model_proxy", "dist")
+    proxy_dst = os.path.join(assets_dir, "model_proxy")
+    if os.path.isdir(proxy_src):
+        print(f"[*] Staging model_proxy assets from {proxy_src} -> {proxy_dst}...")
+        if os.path.exists(proxy_dst):
+            shutil.rmtree(proxy_dst)
+        shutil.copytree(proxy_src, proxy_dst)
+        print(f"[OK] Staged model_proxy assets.")
+
     print(f"[OK] Staged all assets into {assets_dir}")
     return assets_dir
 

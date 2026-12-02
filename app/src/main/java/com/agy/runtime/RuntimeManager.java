@@ -150,6 +150,17 @@ public final class RuntimeManager {
             Log.i(TAG, "Device hardware is constrained; sidecars disabled for stability");
         }
 
+        String proxyUrl = com.agy.core.ModelProxySupervisor.getProxyBaseUrl();
+        if (proxyUrl != null) {
+            Log.i(TAG, "Routing Cloud Code traffic via local model proxy: " + proxyUrl);
+            cmd.add("--api_server_url");
+            cmd.add(proxyUrl);
+            cmd.add("--cloud_code_endpoint");
+            cmd.add(proxyUrl);
+            cmd.add("--inference_api_server_url");
+            cmd.add(proxyUrl);
+        }
+
         return cmd.toArray(new String[0]);
     }
 

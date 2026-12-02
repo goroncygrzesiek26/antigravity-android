@@ -441,6 +441,38 @@ public final class AndroidBridge {
         }
     }
 
+    /** Returns JSON status of the local Add-Model Node.js proxy. */
+    @JavascriptInterface
+    public String getModelProxyStatus(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return "{}";
+        }
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("enabled", com.agy.core.ModelProxySupervisor.isEnabled(appContext));
+            obj.put("nodeAvailable", com.agy.core.ModelProxySupervisor.isNodeAvailable(appContext));
+            obj.put("running", com.agy.core.ModelProxySupervisor.isRunning());
+            obj.put("port", com.agy.core.ModelProxySupervisor.getActivePort());
+            String mgr = com.agy.core.ModelProxySupervisor.getManagerUrl();
+            obj.put("managerUrl", mgr != null ? mgr : "");
+            String err = com.agy.core.ModelProxySupervisor.getLastError();
+            obj.put("lastError", err != null ? err : "");
+            return obj.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    /** Enables or disables the local Add-Model proxy (takes effect after Core restart). */
+    @JavascriptInterface
+    public boolean setModelProxyEnabled(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) {
+            return false;
+        }
+        com.agy.core.ModelProxySupervisor.setEnabled(appContext, enabled);
+        return true;
+    }
+
     private boolean matchesNativeBridgeToken(String candidate) {
         if (candidate == null) {
             return false;
